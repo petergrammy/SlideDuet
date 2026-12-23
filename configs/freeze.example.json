@@ -1,0 +1,15 @@
+{
+  "status": "draft",
+  "presentbench_code": "e70ff01da962274e1e3cc03f77ec435ad66c5eb6",
+  "dataset_revision": null,
+  "cases": {
+    "ACA": {"domain":"academia","case_path":null,"pages":null,"human_pages":[],"common_targets":[]},
+    "ECO": {"domain":"economics","case_path":null,"pages":null,"human_pages":[],"common_targets":[]},
+    "EDU": {"domain":"education","case_path":null,"pages":null,"human_pages":[],"common_targets":[]}
+  },
+  "codex_model": null, "effort": null, "image_model": null, "skydive_version": null,
+  "versions_by_tool": {}, "fonts": [], "input_manifest": null, "demo_manifest": null,
+  "minutes_per_run": 15, "rounds": 2, "schedule_seed": 20261223,
+  "scoring_mode": null, "judge_version": null, "edit_probes": {},
+  "eligible_for_demo": [], "locked_at": null
+}

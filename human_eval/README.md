@@ -1,0 +1,20 @@
+# A 的盲评手册
+
+先读 [任务书](../assignments/02_human_evaluation.md)。本目录描述发放和回收规范，问卷由 A 在小样试填通过后部署。脚本可以离线生成清单和计票，无需运行网站。
+
+1. 组长交齐两张完成表，A 与组长核对入围列表。每个终稿只导出三张事先指定的正文内容，保持同题等尺寸、同屏顺序和可读分辨率。用随机码代替文件名，去除作者和软件信息，检查图片也没有暴露条件。
+2. 在仓库根目录运行下列命令。用仅本地留存的随机整数替换 SEED，占位词不能直接运行。--eligible 与晋级时保持一致。输出到空目录。
+
+```shell
+python scripts/study.py ballots private/vote --stage1 private/s1/stage1.csv --stage2 private/s2/stage2.csv --eligible T1 T2 T3 T4 T5 T6 --seed SEED
+```
+
+3. PRIVATE_key.csv 中 reference 对应 ref_code，variant 对应 alt_code。按映射给匿名图片命名。skipped.csv 是缺稿配对，不用别的稿替换。ballots.csv 按 rater 分成独立问卷，每人只看分配给自己的左右样本和题干。不能发整张表或映射。20 个名额为 V01 至 V20。若缺人保留未交行，不让同一人代投两次。
+4. 先说明自愿、可退出、用于匿名课程统计。建议先给定受众和任务场景，再问“明天要用这些页面讲解，你会选哪一边？请考虑重点是否清楚、投影是否可读。”选项 L 左、R 右、T 相当、U 无法判断。只改 vote 列，未回收留空。重复提交只用事前约定的首份完整答卷，留清洗日志。
+5. 保存为 UTF-8 CSV，在私有目录统计。检查未知码、重复、换边和空票。两份原始分配行均保留。问卷分享链接不能暴露其他人的记录。
+
+```shell
+python scripts/tally.py private/vote/ballots.csv private/vote/PRIVATE_key.csv private/vote/pair_scores.csv
+```
+
+preference 指 variant 的份额，按 (胜 + 平/2) 除以有效票。第一阶段对照为 T4，第二阶段为本工具 P0。两票都无法判断则留空。输出是一对一行，仍含方法映射，审查后仅发布按条件聚合的统计。不能据此给未比较的条件做全排名。

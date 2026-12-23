@@ -1,0 +1,8 @@
+{
+  "run_id": null, "case_path": null, "freeze_id": null, "attempt": 1,
+  "model": null, "app_version": null, "os": null, "operator_role": null,
+  "start_iso": null, "end_iso": null, "seconds": null,
+  "input_tokens": null, "output_tokens": null, "image_calls": null, "retries": 0,
+  "intervention": [], "status": "planned", "failure_reason": null, "source": null,
+  "preview": null, "score100": null, "evidence": [], "deviations": []
+}
