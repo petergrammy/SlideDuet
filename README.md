@@ -3,7 +3,11 @@ An Empirical Study of Human-AI Collaboration in Presentation Generation
 
 [中文首页](README_zh.md) · [Team update · v2](assignments/UPDATE_v2.md) · [Protocol](docs/research_plan.md) · [Assignments](assignments/)
 
-**Can two slides from a previous deck help an agent design a better presentation?** We measure delivery, factual quality, blind preference, human effort and object-level editability. This repository contains the protocol and offline tools. No empirical results are claimed.
+**Can two slides from a previous deck help an agent design a better presentation?** We measure delivery, factual quality, blind preference, human effort and object-level editability.
+
+**26 December 2026 · [Baseline results and review log](results/README.md)**
+
+All 18 no-reference decks were delivered. Scores use an AI-reviewed checklist for three tasks. The 36 follow-up runs are scheduled. Human preferences and the effect of references remain unmeasured.
 
 ## Course study v2
 
