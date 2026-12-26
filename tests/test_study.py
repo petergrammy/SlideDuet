@@ -11,6 +11,8 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 import study
+import prompt
+import fetch_presentbench as fetch
 import tally
 import presentbench_case as pb
 
@@ -25,13 +27,13 @@ class StudyTests(unittest.TestCase):
     def setUp(self):
         self.one=complete(study.plan(study.OWNERS,['P0']))
         self.short=study.promote(self.one,study.OWNERS)
-        self.two=complete(study.plan(self.short,study.NEW))
+        self.two=complete(study.followup(self.short))
 
     def test_schedule(self):
         self.assertEqual(study.read(ROOT/'experiments/stage1.csv'),
                          study.plan(study.OWNERS,['P0']))
-        self.assertEqual(Counter(r['owner'] for r in self.one),dict(Lead=24,B=6,C=6))
-        self.assertEqual(len(self.one+self.two),90)
+        self.assertEqual(Counter(r['owner'] for r in self.one),dict(Lead=12,B=3,C=3))
+        self.assertEqual(len(self.one+self.two),54)
 
     def test_selection(self):
         self.assertEqual(self.short,['T4','T1','T2'])
@@ -55,25 +57,63 @@ class StudyTests(unittest.TestCase):
 
     def test_ballots(self):
         votes,key,skips=study.ballots(self.one+self.two,self.short,101)
-        self.assertEqual((len(votes),len(key),len(skips)),(168,84,0))
-        self.assertEqual(set(Counter(v['rater'] for v in votes).values()),{8,9})
+        self.assertEqual((len(votes),len(key),len(skips)),(102,51,0))
+        self.assertEqual(set(Counter(v['rater'] for v in votes).values()),{5,6})
         for k in key:
             a,b=[v for v in votes if v['pair']==k['pair']]
             self.assertNotEqual(a['rater'],b['rater'])
             self.assertEqual((a['left'],a['right']),(b['right'],b['left']))
-        self.assertEqual(len({k['reference'] for k in key}|{k['variant'] for k in key}),90)
+        self.assertEqual(len({k['reference'] for k in key}|{k['variant'] for k in key}),54)
 
-    def test_abbreviated(self):
-        rows=complete(study.plan(study.OWNERS,['P0'],1))
-        short=study.promote(rows,study.OWNERS,1)
-        rows+=complete(study.plan(short,study.NEW,1))
+    def test_without_t4(self):
+        for row in self.one:
+            if row['tool'] == 'T4':
+                row.update(status='failed',score100='0')
+        short=study.promote(self.one,study.OWNERS)
+        self.assertEqual(short,['T1','T2','T3'])
+        rows=self.one+complete(study.followup(short))
         self.assertEqual(len(rows),45)
-        self.assertEqual(len(study.ballots(rows,short,23,1)[0]),84)
+        v,k,s=study.ballots(rows,short,23)
+        self.assertEqual((len(v),len(k),len(s)),(54,27,15))
+
+    def test_condition_sets(self):
+        self.assertEqual(len(study.followup(['T1'])),9)
+        self.assertEqual(len(study.followup(['T4'])),18)
+        self.assertEqual(sum(r['run_id'].endswith('-B') for r in self.two),9)
+        self.assertTrue(all(r['tool']=='T4' for r in self.two if r['run_id'].endswith('-B')))
+        with self.assertRaises(ValueError):
+            study.ballots(self.one+self.two+[self.two[0]],self.short,42)
+        with self.assertRaises(ValueError):
+            study.plan(study.OWNERS,['P0'],2)
+
+    def test_settings_and_prompts(self):
+        cfg=prompt.CFG
+        run=json.loads((ROOT/'configs/run.example.json').read_text(encoding='utf-8'))
+        self.assertEqual((cfg['codex_model'],cfg['effort']),('6.3 Astra','High'))
+        self.assertEqual((run['expected_model'],run['expected_effort']),('6.3 Astra','High'))
+        self.assertEqual(cfg['dataset_revision'],fetch.REVISION)
+        for task,(path,digest) in fetch.CASES.items():
+            case=cfg['cases'][task]
+            self.assertEqual((case['case_path'],case['material_sha256']),(path,digest))
+        for row in self.one+study.followup(study.OWNERS):
+            name=row['run_id']
+            txt=prompt.render(name)
+            self.assertIn(str(cfg['cases'][row['task']]['pages'])+' slides',txt)
+            self.assertIn('15 minutes',txt)
+            if row['strategy']=='P0':
+                self.assertNotIn('examples/',txt)
+            else:
+                count=cfg['demo_counts'][name[-1]][row['strategy']]
+                self.assertIn(f'{count} PNGs in examples/',txt)
+                self.assertNotIn('No external research or external examples.',txt)
+        for bad in ('ECO-R1-T1-P2-B','ACA-R1-T4-P0-A','EDU-R1-T4-P4'):
+            with self.assertRaises(ValueError):
+                prompt.render(bad)
 
     def test_missing_pair(self):
         self.two[0].update(status='failed',score100='')
         votes,key,skip=study.ballots(self.one+self.two,self.short,5)
-        self.assertEqual((len(skip),len(key),len(votes)),(1,83,166))
+        self.assertEqual((len(skip),len(key),len(votes)),(1,50,100))
 
     def test_tally(self):
         v,k,_=study.ballots(self.one+self.two,self.short,3)

@@ -22,3 +22,10 @@ pair_scores.csv
 freeze.json
 data/*
 !data/README.md
+
+# Private records and exported classroom material
+*.ppt
+*.pptm
+stage2.csv
+run.json
+skipped.csv

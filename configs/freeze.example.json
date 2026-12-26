@@ -1,15 +1,78 @@
 {
-  "status": "draft",
+  "status": "preflight",
   "presentbench_code": "e70ff01da962274e1e3cc03f77ec435ad66c5eb6",
-  "dataset_revision": null,
+  "dataset_revision": "3c6e01f563165d3a364a459f9777cd7286f42cd8",
   "cases": {
-    "ACA": {"domain":"academia","case_path":null,"pages":null,"human_pages":[],"common_targets":[]},
-    "ECO": {"domain":"economics","case_path":null,"pages":null,"human_pages":[],"common_targets":[]},
-    "EDU": {"domain":"education","case_path":null,"pages":null,"human_pages":[],"common_targets":[]}
+    "ACA": {
+      "domain": "academia",
+      "case_path": "academia/CVPR_2023/Canonical_Fields_Self-Supervised_Learning_of_Pose-Canonicalized_Neural_Fields",
+      "pages": 16,
+      "human_pages": [],
+      "common_targets": [
+        "CaFi-Net 模型流程",
+        "基线结果对比",
+        "消融实验发现"
+      ],
+      "material_sha256": "1426792366a33ce60e7206178861a3cacfa0cef02731e0898a26c37130f01995"
+    },
+    "ECO": {
+      "domain": "economics",
+      "case_path": "economics/Alphabet_Investor_Relations/2024q1",
+      "pages": 15,
+      "human_pages": [],
+      "common_targets": [
+        "资本分配",
+        "分部业绩",
+        "员工人数变化"
+      ],
+      "material_sha256": "314881a72319fadddcf44a57ba4b186d2d3570daa5e837b1116a6dc7b0bad4ed"
+    },
+    "EDU": {
+      "domain": "education",
+      "case_path": "education/CSAPP-Lectures_2015Fall/Lecture01",
+      "pages": 21,
+      "human_pages": [],
+      "common_targets": [
+        "浮点加法分组",
+        "数组越界",
+        "矩阵复制性能"
+      ],
+      "material_sha256": "93419ee7df0fe8e2abc41d14501cf91ea1e4a13bd436d01d56d59a1afe605220"
+    }
   },
-  "codex_model": null, "effort": null, "image_model": null, "skydive_version": null,
-  "versions_by_tool": {}, "fonts": [], "input_manifest": null, "demo_manifest": null,
-  "minutes_per_run": 15, "rounds": 2, "schedule_seed": 20261223,
-  "scoring_mode": null, "judge_version": null, "edit_probes": {},
-  "eligible_for_demo": [], "locked_at": null
+  "codex_model": "6.3 Astra",
+  "effort": "High",
+  "image_model": null,
+  "skydive_version": null,
+  "versions_by_tool": {},
+  "fonts": [],
+  "input_manifest": null,
+  "demo_manifest": null,
+  "minutes_per_run": 15,
+  "rounds": 1,
+  "schedule_seed": 20261223,
+  "scoring_mode": null,
+  "judge_version": null,
+  "edit_probes": {},
+  "eligible_for_demo": [],
+  "locked_at": null,
+  "protocol": "v2",
+  "language": "English",
+  "aspect_ratio": "16:9",
+  "demo_format": "PNG",
+  "robustness_tool": "T4",
+  "demo_counts": {
+    "A": {
+      "P2": 2,
+      "P4": 52,
+      "P5": 107
+    },
+    "B": {
+      "P2": 2,
+      "P4": 49,
+      "P5": 165
+    }
+  },
+  "skydive_handoff": null,
+  "tools_checked": []
 }

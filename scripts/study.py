@@ -28,14 +28,20 @@ def save(path, rows, fields=None):
         w.writerows(rows)
 
 
-def plan(tools, strategies, rounds=2):
+def plan(tools, strategies, rounds=1, *, group=None):
+    if rounds != 1:
+        raise ValueError("v2 uses one round per condition")
+    if group is None:
+        group = "" if list(strategies) == ["P0"] else "A"
+    if group not in ("", "A", "B") or bool(group) == ("P0" in strategies):
+        raise ValueError("P0 is shared, demonstrations must use A or B")
     rng = random.Random(SEED)
     rows = []
     for r in range(1, rounds + 1):
         batch = list(itertools.product(TASKS, tools, strategies))
         rng.shuffle(batch)
         for task, tool, p in batch:
-            run = f'{task}-R{r}-{tool}-{p}'
+            run = f'{task}-R{r}-{tool}-{p}' + ('-' + group if group else '')
             rows.append(dict(zip(FIELDS, [run,task,str(r),tool,p,OWNERS[tool],'planned','',''])))
     return rows
 
@@ -60,7 +66,7 @@ def validate(rows, expected):
     return index
 
 
-def promote(rows, eligible, rounds=2):
+def promote(rows, eligible, rounds=1):
     validate(rows,plan(OWNERS,['P0'],rounds))
     if not set(eligible) <= set(OWNERS):
         raise ValueError('Unknown tool')
@@ -80,8 +86,17 @@ def promote(rows, eligible, rounds=2):
     return short[:3]
 
 
-def ballots(rows, short, seed, rounds=2):
-    idx=validate(rows,plan(OWNERS,['P0'],rounds)+plan(short,NEW,rounds))
+def followup(short, rounds=1):
+    # Keep P0 shared. When feasible, interleave the two T4 styles.
+    rows=plan(short, NEW, rounds, group='A')
+    if 'T4' in short:
+        rows+=plan(['T4'], NEW, rounds, group='B')
+    random.Random(SEED+1).shuffle(rows)
+    return rows
+
+
+def ballots(rows, short, seed, rounds=1):
+    idx=validate(rows,plan(OWNERS,['P0'],rounds)+followup(short,rounds))
     rng=random.Random(seed)
     codes=dict(zip(sorted(idx),rng.sample(range(100000,1000000),len(idx))))
     pairs=[]
@@ -89,7 +104,9 @@ def ballots(rows, short, seed, rounds=2):
     for task, rep in itertools.product(TASKS,range(1,rounds+1)):
         prefix=f'{task}-R{rep}-'
         controls=[('T4-P0',t+'-P0') for t in OWNERS if t!='T4']
-        variants=[(t+'-P0',t+'-'+p) for t in short for p in NEW]
+        variants=[(t+'-P0',t+'-'+p+'-A') for t in short for p in NEW]
+        if 'T4' in short:
+            variants += [('T4-P0','T4-'+p+'-B') for p in NEW]
         for ref,alt in controls+variants:
             a,b=prefix+ref,prefix+alt
             if any(idx[i]['status']!='ok' for i in (a,b)):
@@ -121,7 +138,7 @@ def main():
     parser.add_argument('out',type=Path)
     parser.add_argument('--stage1',type=Path)
     parser.add_argument('--stage2',type=Path)
-    parser.add_argument('--rounds',type=int,choices=[1,2],default=2)
+    parser.add_argument('--rounds',type=int,choices=[1],default=1)
     parser.add_argument('--eligible',nargs='+',choices=sorted(OWNERS))
     parser.add_argument('--seed',type=int,help='Private blind randomization seed')
     a=parser.parse_args()
@@ -134,7 +151,7 @@ def main():
     short=promote(first,a.eligible,a.rounds)
     print('Selected:',*short)
     if a.step=='advance':
-        save(a.out/'stage2.csv',plan(short,NEW,a.rounds))
+        save(a.out/'stage2.csv',followup(short,a.rounds))
         return
     if not a.stage2 or a.seed is None:
         parser.error('Pass completed --stage2 and a private --seed')

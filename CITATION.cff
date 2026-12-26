@@ -3,7 +3,7 @@ message: "Please cite this repository and the upstream benchmark when reusing th
 title: "SlideDuet"
 authors:
   - name: "SlideDuet contributors"
-version: "0.1.0"
-date-released: 2026-12-23
+version: "0.2.0"
+date-released: 2026-12-25
 repository-code: "https://github.com/petergrammy/SlideDuet"
 type: software

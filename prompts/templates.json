@@ -1,0 +1,19 @@
+{
+  "common": "Use only material.pdf and the original instructions.md in this run folder. Create a complete English presentation of exactly {pages} slides in 16:9 format, including the cover. Follow the topic, audience, content order and constraints in the original instructions. If a generic instruction conflicts with the topic, stay on the assigned topic. Verify all facts against the source. In case of a factual conflict, follow the source. No external research or external examples. {strategy}",
+  "tools": {
+    "T1": "Use python-pptx to author editable native PowerPoint objects. Save the PPTX. Do not use COM or GUI editing.",
+    "T2": "Generate each complete slide as an image with the assigned image generator, including all text. Save the numbered PNGs and merge them into a PDF without adding text, redrawing or programmatically composing any part of a page.",
+    "T3": "Use self-contained HTML and CSS. Local assets, inline SVG and navigation scripts are allowed. Keep text as text, not full-slide screenshots. Save the source and print one slide per PDF page.",
+    "T4": "Use only the Keynote AppleScript object model to author the deck. Do not simulate UI actions. Save the editable Keynote file.",
+    "T5": "Use only pywin32 COM with desktop PowerPoint to author editable PowerPoint objects. Save the PPTX. No python-pptx or simulated input.",
+    "T6": "Use only the Keynote GUI via Skydive to create and save an editable Keynote file. No scripting, shell commands or additional generation assistants."
+  },
+  "end": "Work within 15 minutes including your own checks. Save one final version in output/. Include the authoring files and a PDF named slides.pdf. If PDF export is unavailable, save the source and report the export limitation. Do not change the source materials. Do not access other run folders or evaluation materials.",
+  "zero": "No visual examples are provided. Design the entire presentation independently.",
+  "demo": "Use the {count} PNGs in examples/ from {source} only as visual design references. Apply their visual style to the entire new deck. Create every slide for the assigned topic. Do not paste reference pages into the output or transfer their facts, names, contact details, institutional branding or page numbers. If you cannot inspect all examples, report the actual coverage and any limits.",
+  "sources": {
+    "P2": "two body slides of one historical deck",
+    "P4": "one complete historical deck",
+    "P5": "two complete historical decks by the same instructor"
+  }
+}
