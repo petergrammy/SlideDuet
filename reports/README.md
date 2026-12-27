@@ -1,6 +1,8 @@
 # 报告与答辩
 
-[相关工作与研究贡献](related_work.md) · [实验评价方法](evaluation_methods.md) · [54 份首稿的评分与耗时分析](analysis54.md) · [匿名实验记录](../results/README.md) · [配对数据](../analysis/paired.csv)
+[相关工作与研究贡献（七篇文献）](related_work.md) · [实验评价方法](evaluation_methods.md) · [54 份首稿的评分与耗时分析](analysis54.md) · [匿名实验记录](../results/README.md) · [配对数据](../analysis/paired.csv)
+
+[首稿分析](analysis54.md)中的「示范量与整稿用时」一节分别比较从无示范到两页、从两页到两整份课件的平均用时变化。[复算说明](../analysis/README.md)列出占比和组内秩相关的计算口径。
 
 本版截至 2026 年 12 月 27 日，真人盲评结果待回收。
 

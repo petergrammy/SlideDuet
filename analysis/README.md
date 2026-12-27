@@ -14,6 +14,17 @@ python scripts/check_stage2.py
 python -m unittest discover -s tests -v
 ```
 
+## 示范量与整稿用时的复算
+
+运行上面的 `python scripts/check_stage2.py`，查看末尾的 `A timing` 和 `A timing excluding T5/ECO`。前者包含 A 集全部九组，后者剔除 T5 财报的四档记录，保留八组。B 集不参与这项比较。
+
+- 每组按 0、2、52、107 页排列同一工具、同一道题的四次整稿用时。分别计算 0 → 2、2 → 107、0 → 107 页的组内差值，再等权平均，依次得到 `first_s`、`extra_s`、`total_s`。
+- `first_share_pct` 由 `100 × first_s / total_s` 得到。分母为平均额外用时。用未舍入的差值计算，不平均各组的百分比。
+- `mean_rho_all` 是每组四档示范量与耗时的 Spearman 秩相关系数的平均值。`mean_rho_with_refs` 只在后三档重新排名计算。用时并列时取平均秩。`strictly_slower` 统计四档用时依次严格增加的组数。
+- 每种工具从两页到两整份的用时差见对应的 `P5-A vs P2-A` 行。秒差先按原始精度计算，再按展示位数舍入。
+
+这是对既有配对数据的探索性分析。跨阶段的用时差包含计时方式、执行环境和示范条件的共同变化。详见[分析报告](../reports/analysis54.md)。
+
 ## 原定分析范围
 
 下列项目为研究设计。真人偏好待回收。未开展配对返工测量，人工净节省无法估计。
