@@ -43,6 +43,47 @@ class PublishedStage2(unittest.TestCase):
         self.assertEqual([swaps[k] for k in ('up', 'same', 'down', 'slower')], [2, 4, 3, 0])
         self.assertAlmostEqual(swaps['seconds_diff'], -112.417, places=3)
 
+    def test_timing_segments(self):
+        baseline, scores, _ = stage2.check_cells(self.rows[::-1], self.votes)
+        stats = dict(stage2.comparisons(baseline, scores))
+        full = stats['A timing']
+        self.assertEqual((full['n'], full['strictly_slower']), (9, 1))
+        self.assertAlmostEqual(full['first_s'], 169.396667, places=6)
+        self.assertAlmostEqual(full['extra_s'], 65.745889, places=6)
+        self.assertAlmostEqual(full['total_s'], full['first_s'] + full['extra_s'])
+        self.assertAlmostEqual(full['first_share_pct'], 72.039987, places=6)
+        self.assertAlmostEqual(full['mean_rho_all'], 31 / 45)
+        self.assertAlmostEqual(full['mean_rho_with_refs'], 5 / 18)
+
+        restricted = stats['A timing excluding T5/ECO']
+        self.assertEqual(restricted['n'], 8)
+        self.assertAlmostEqual(restricted['first_s'], 198.19625)
+        self.assertAlmostEqual(restricted['extra_s'], 39.839125)
+        self.assertAlmostEqual(restricted['first_share_pct'], 83.263359, places=6)
+        for tool, seconds in [('T3', 63.931333), ('T4', -17.693667), ('T5', 151)]:
+            self.assertAlmostEqual(stats[f'{tool} P5-A vs P2-A']['seconds_diff'],
+                                   seconds, places=6)
+        for interval, seconds, slower in [
+            ('P2-A vs P0', 169.40, 8), ('P4-A vs P2-A', 19.73, 5),
+            ('P5-A vs P4-A', 46.01, 6), ('P5-A vs P2-A', 65.75, 6),
+            ('P5-A vs P0', 235.14, 9)
+        ]:
+            self.assertEqual(round(stats[interval]['seconds_diff'], 2), seconds)
+            self.assertEqual(stats[interval]['slower'], slower)
+
+    def test_share_uses_mean_differences(self):
+        # The two individual ratios are 50% and 10%. Their mean would be 30%.
+        groups = [(10, 11, 13, 12), (10, 11, 15, 20)]
+        self.assertAlmostEqual(stage2.timing_segments(groups)['first_share_pct'], 100 / 6)
+        with self.assertRaisesRegex(ValueError, 'Zero average'):
+            stage2.timing_segments([(10, 11, 12, 10)])
+
+    def test_dose_spearman(self):
+        self.assertAlmostEqual(stage2.dose_spearman((6, 4, 3)), -1)
+        self.assertAlmostEqual(stage2.dose_spearman((2, 2, 6)), 3**0.5 / 2)
+        with self.assertRaisesRegex(ValueError, 'variation'):
+            stage2.dose_spearman((4, 4, 4))
+
     def test_missing_or_duplicate(self):
         with self.assertRaises(ValueError):
             stage2.check_cells(self.rows[:-1], self.votes)

@@ -1,5 +1,6 @@
 """Validate the anonymous follow-up and reproduce paired first-draft comparisons."""
 from collections import Counter
+from math import sqrt
 from statistics import mean, median
 
 import check_p0 as p0
@@ -98,6 +99,34 @@ def paired(pairs):
                 same=scores.count(0), down=sum(s < 0 for s in scores))
 
 
+def dose_spearman(seconds):
+    """Rank correlation with increasing reference size, using midranks for ties."""
+    # Input order is 0, 2, 52, 107 pages (or the last three). Dose ranks are distinct.
+    center = (len(seconds) - 1) / 2
+    dose = [i - center for i in range(len(seconds))]
+    ordered = sorted(seconds)
+    ranks = {t: ordered.index(t) + (ordered.count(t) - 1) / 2 for t in ordered}
+    elapsed = [ranks[t] - center for t in seconds]
+    norm = sqrt(sum(x*x for x in dose) * sum(y*y for y in elapsed))
+    if not norm:
+        raise ValueError('Rank correlation requires variation in elapsed time')
+    return sum(x*y for x, y in zip(dose, elapsed)) / norm
+
+
+def timing_segments(groups):
+    """Compare complete matched runs. These differences are not internal timers."""
+    first = mean(p2 - p0 for p0, p2, p4, p5 in groups)
+    extra = mean(p5 - p2 for p0, p2, p4, p5 in groups)
+    total = mean(p5 - p0 for p0, p2, p4, p5 in groups)
+    if total == 0:
+        raise ValueError('Zero average time difference between P5 and P0')
+    return dict(n=len(groups), first_s=first, extra_s=extra, total_s=total,
+                first_share_pct=100 * first / total,
+                mean_rho_all=mean(dose_spearman(g) for g in groups),
+                mean_rho_with_refs=mean(dose_spearman(g[1:]) for g in groups),
+                strictly_slower=sum(a < b < c < d for a, b, c, d in groups))
+
+
 def comparisons(baseline, scores):
     base = {(r['tool'], r['task']): r for r in baseline}
     tools = sorted({key[0] for key in scores})
@@ -131,6 +160,17 @@ def comparisons(baseline, scores):
         yield f'{task} A vs P0', paired([(a, b) for a, b in main_pairs if a['task'] == task])
     yield 'T4 B vs A', paired(all_swaps)
 
+    # Use set A only. Build one ordered time series per tool and task.
+    order = ('P0', 'P2-A', 'P4-A', 'P5-A')
+    times = {c: tuple(float(previous[p][c]['seconds']) for p in order) for c in cells}
+    yield 'A timing', timing_segments(list(times.values()))
+    yield 'A timing excluding T5/ECO', timing_segments(
+        [series for c, series in times.items() if c != ('T5', 'ECO')])
+    for tool in tools:
+        yield f'{tool} P5-A vs P2-A', paired([
+            (previous['P5-A'][c], previous['P2-A'][c]) for c in cells if c[0] == tool
+        ])
+
 
 def main():
     rows = study.read(DATA / 'measurements.csv')
@@ -145,7 +185,7 @@ def main():
           'decorative reuse', sum(int(r['decorative_reuse']) for r in rows))
     for label, stats in [('All', summary(baseline + rows)), ('Stage 2', summary(rows)),
                          *comparisons(baseline, scores)]:
-        fields = [f'{k}={v:.3f}' if isinstance(v, float) else f'{k}={v}'
+        fields = [f'{k}={v:.6f}' if isinstance(v, float) else f'{k}={v}'
                   for k, v in stats.items()]
         print(label, *fields)
 
