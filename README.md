@@ -5,27 +5,31 @@ An Empirical Study of Human-AI Collaboration in Presentation Generation
 
 **Can two slides from a previous deck help an agent design a better presentation?** We measure delivery, factual quality, blind preference, human effort and object-level editability.
 
-**26 December 2026 · [Baseline results and review log](results/README.md)**
+**27 December 2026 · [All 54 first drafts](results/README.md) · [Analysis in Chinese](reports/analysis54.md) · [Paired data](analysis/paired.csv)**
 
-All 18 no-reference decks were delivered. Scores use an AI-reviewed checklist for three tasks. The 36 follow-up runs are scheduled. Human preferences and the effect of references remain unmeasured.
+All 54 runs produced usable decks. Across the 12 task and reference conditions shared by the three selected workflows, HTML and PowerPoint COM both averaged 87.50/100 on the AI checklist. HTML took 128 seconds less per deck on average.
+
+Giving two reference slides took an additional 169 seconds on average across nine matched comparisons. One score rose, six held steady and two fell. Across all three amounts in set A, 26 of 27 runs took longer than their matched baseline. Each condition ran once. **Human preference results are pending** and will be reported separately.
 
 ## Course study v2
 
 The requested Codex setting is **6.3 Astra / High**. Operators log the actual UI selection. Image generation and Skydive have their own execution layers, so we treat them as system comparisons. Each run produces the entire English 16:9 deck in 15 minutes. The three [PresentBench](https://github.com/PresentBench/PresentBench) tasks target 16, 15 and 21 slides.
 
-| Phase | Design | Planned runs |
+| Phase | Design | Completed runs |
 |---|---|---:|
 | Screening | Six [workflows](methods/) × three tasks with no added reference | 18 |
 | Main study | Three selected workflows × three tasks × three doses of reference set A | 27 |
 | Robustness | AppleScript + Keynote (T4) × three tasks × three doses of set B | 9 |
 
-Half-shot means two historical body-slide PNGs. One-shot uses all visible pages from their parent deck. Few-shot adds one more deck. Both sets share the same baseline. The plan calls for 54 runs across three distinct tasks, one attempt per cell. Selection is conditional on eligibility and at least one successful baseline. T4 has a reserved place if qualified. If it fails to qualify, omit the robustness study.
+Half-shot means two historical body-slide PNGs. One-shot uses all visible pages from their parent deck. Few-shot adds one more deck. Both sets share the same baseline. Each comparison uses the same three tasks, with one attempt per cell. T4 retained a reserved place. See the [selection record](results/README.md) for the eligibility change after screening and the limits of the comparison.
 
 ## Offline quick start
 
-Use Python 3.9+ at the repository root. These commands test synthetic fixtures, build the schedule and show a single prompt. They do not open desktop apps, spend model credits or generate slides.
+Use Python 3.9+ at the repository root. These commands check the anonymous public results, run the tests, build a schedule and show one prompt. They do not open desktop apps, spend model credits or generate slides.
 
 ```sh
+python scripts/check_p0.py
+python scripts/check_stage2.py
 python -m unittest discover -s tests -v
 python scripts/study.py plan private/s1
 python scripts/prompt.py ECO-R1-T5-P0
