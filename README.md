@@ -3,13 +3,21 @@ An Empirical Study of Human-AI Collaboration in Presentation Generation
 
 [中文首页](README_zh.md) · [Team update · v2](assignments/UPDATE_v2.md) · [Protocol](docs/research_plan.md) · [Assignments](assignments/)
 
-**Can two slides from a previous deck help an agent design a better presentation?** We measure delivery, factual quality, blind preference, human effort and object-level editability.
+**Can two slides from a previous deck help an agent design a better presentation?** We compare delivery time, AI checklist scores and audience preferences across three tasks.
 
-**27 December 2026 · [All 54 first drafts](results/README.md) · [Analysis in Chinese](reports/analysis54.md) · [Paired data](analysis/paired.csv)**
+**[Public slides (PDF, Chinese)](reports/SlideDuet.pdf) · [First-draft analysis](reports/analysis54.md) · [Human evaluation](reports/human_evaluation.md)**
+
+[Results for all 54 drafts](results/README.md) · [Paired data](analysis/paired.csv) · [Anonymous survey summaries](results/human/)
 
 All 54 runs produced usable decks. Across the 12 task and reference conditions shared by the three selected workflows, HTML and PowerPoint COM both averaged 87.50/100 on the AI checklist. HTML took 128 seconds less per deck on average.
 
-Giving two reference slides took an additional 169 seconds on average across nine matched comparisons. One score rose, six held steady and two fell. Across all three amounts in set A, 26 of 27 runs took longer than their matched baseline. Each condition ran once. **Human preference results are pending** and will be reported separately.
+Providing two slides from reference set A added 169 seconds on average across nine matched comparisons. One score rose, six held steady and two fell. Across all three amounts in set A, 26 of 27 runs took longer than their matched baseline. Each condition ran once.
+
+The offline blind study collected 102 votes on 51 pairs from 20 questionnaires. When Keynote used two slides from set A or B, its checklist scores matched across sets on all three tasks. Compared with the same drafts made without references, the drafts using set A received a 16.7% preference share and those using set B received 66.7%. Each share is based on six votes, with ties worth half a vote.
+
+A separate online survey collected eight questionnaires covering 41 comparisons. Respondents rated how strongly each of the two versions looked like AI output, giving 82 ratings in all.
+
+We did not measure paired editing time, so the study cannot estimate labor savings.
 
 ## Course study v2
 
@@ -30,6 +38,7 @@ Use Python 3.9+ at the repository root. These commands check the anonymous publi
 ```sh
 python scripts/check_p0.py
 python scripts/check_stage2.py
+python scripts/check_human.py
 python -m unittest discover -s tests -v
 python scripts/study.py plan private/s1
 python scripts/prompt.py ECO-R1-T5-P0

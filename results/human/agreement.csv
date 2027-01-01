@@ -1,0 +1,5 @@
+source,task,total,tie,unknown,equal_score,lower,higher
+online,ACA,18,2,0,4,6,6
+online,ECO,12,1,0,1,9,1
+online,EDU,11,1,0,0,9,1
+offline,all,70,6,0,12,20,32
